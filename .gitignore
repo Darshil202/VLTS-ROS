@@ -1,6 +1,5 @@
 foodtruck-router/.idea/workspace.xml
 /foodtruck-router/.idea
-/foodtruck-router
 *.iml
 *.xml
 *.xml
@@ -11,3 +10,6 @@ foodtruck-router/.idea/workspace.xml
 *.xml
 *.xml
 *.xml
+*.db
+VLTS-ROS-backend/
+.idea/

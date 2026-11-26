@@ -1,0 +1,6 @@
+[
+  {"id": "ahd", "name": "Ahmedabad Godown", "lat": 23.0225, "lon": 72.5714},
+  {"id": "sur", "name": "Surat Godown",     "lat": 21.1702, "lon": 72.8311},
+  {"id": "vad", "name": "Vadodara Godown",  "lat": 22.3072, "lon": 73.1812},
+  {"id": "raj", "name": "Rajkot Godown",    "lat": 22.3039, "lon": 70.8022}
+]
