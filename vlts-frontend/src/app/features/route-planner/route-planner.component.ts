@@ -63,7 +63,22 @@ import {
           {{ planning() ? 'Calculating routes...' : 'Find best routes' }}
         </button>
 
-        @if (planResult(); as res) {
+        @if (planning()) {
+          <div class="route-list">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="route-option">
+                <div class="skeleton" style="height: 15px; width: 45%; margin-bottom: 8px;"></div>
+                <div class="skeleton" style="height: 13px; width: 62%; margin-bottom: 6px;"></div>
+                <div class="skeleton" style="height: 11px; width: 80%;"></div>
+              </div>
+            }
+          </div>
+          <div class="brief-box">
+            <div class="skeleton" style="height: 11px; width: 35%; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 12px; width: 100%; margin-bottom: 6px;"></div>
+            <div class="skeleton" style="height: 12px; width: 84%;"></div>
+          </div>
+        } @else if (planResult(); as res) {
           <div class="route-list">
             @for (r of res.routes; track r.label; let i = $index) {
               <div
@@ -149,12 +164,12 @@ import {
         transition: border-color 0.15s, background 0.15s;
       }
       .route-option.best {
-        border-color: #86efac;
-        background: #f0fdf4;
+        border-color: #a7f3d0;
+        background: #ecfdf5;
       }
       .route-option.selected {
         border-color: var(--primary);
-        box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+        box-shadow: 0 0 0 2px rgba(37, 137, 245, 0.18);
       }
       .route-title {
         display: flex;
@@ -233,7 +248,7 @@ export class RoutePlannerComponent implements OnInit {
       lat: g.latitude,
       lon: g.longitude,
       label: `${g.name} (${g.type})`,
-      color: g.id === this.originId ? '#16a34a' : g.id === this.destinationId ? '#dc2626' : '#0284c7',
+      color: g.id === this.originId ? '#18c26b' : g.id === this.destinationId ? '#dc2626' : '#2589f5',
       radius: g.id === this.originId || g.id === this.destinationId ? 9 : 6,
     })),
   );
@@ -246,7 +261,7 @@ export class RoutePlannerComponent implements OnInit {
     const sel = this.selectedIndex();
     return res.routes.map((r: PlannedRouteOption, i: number) => ({
       data: r.geometry,
-      color: i === sel ? '#0f766e' : '#94a3b8',
+      color: i === sel ? '#2589f5' : '#94a3b8',
       weight: i === sel ? 6 : 4,
       opacity: i === sel ? 0.95 : 0.65,
       bringToFront: i === sel,

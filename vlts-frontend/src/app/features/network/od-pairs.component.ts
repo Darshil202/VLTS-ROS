@@ -3,11 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { Godown, OdPair, OdPairCreate, Page } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-od-pairs',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -24,7 +26,9 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
     }
 
     <div class="card">
-      @if (data(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="4" [cols]="5" />
+      } @else if (data(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -103,8 +107,10 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
 export class OdPairsComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
+  private readonly confirm = inject(ConfirmDialogService);
 
   readonly data = signal<Page<OdPair> | null>(null);
+  readonly loading = signal(true);
   readonly godowns = signal<Godown[]>([]);
   readonly fciGodowns = signal<Godown[]>([]);
   readonly gscsclGodowns = signal<Godown[]>([]);
@@ -125,10 +131,15 @@ export class OdPairsComponent implements OnInit {
   }
 
   load(): void {
+    this.loading.set(true);
     this.error.set(null);
     this.api.list<OdPair>('od-pairs', { page_size: 100 }).subscribe({
       next: (res) => this.data.set(res),
-      error: (err) => this.error.set(extractApiError(err)),
+      error: (err) => {
+        this.error.set(extractApiError(err));
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
     });
   }
 
@@ -157,9 +168,15 @@ export class OdPairsComponent implements OnInit {
     });
   }
 
-  remove(id: number): void {
+  async remove(id: number): Promise<void> {
+    if (!(await this.confirm.confirmDelete(`OD Pair #${id}`))) {
+      return;
+    }
     this.api.remove('od-pairs', id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.confirm.toastSuccess(`OD Pair #${id} deleted`);
+        this.load();
+      },
       error: (err) => this.error.set(extractApiError(err)),
     });
   }

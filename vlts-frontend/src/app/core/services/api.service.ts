@@ -19,25 +19,92 @@ export interface ListQuery {
   [key: string]: string | number | boolean | null | undefined;
 }
 
-export function extractApiError(err: unknown, fallback = 'Request failed'): string {
+function formatFieldName(rawField: string): string {
+  if (!rawField) {
+    return 'This field';
+  }
+  const clean = rawField.replace(/_/g, ' ');
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
+function humanizeValidationItem(field: string, msg: string): string {
+  const label = formatFieldName(field);
+  const lower = msg.toLowerCase();
+
+  if (field === 'email' && (lower.includes('pattern') || lower.includes('valid') || lower.includes('email'))) {
+    return 'Please enter a valid email address.';
+  }
+  if (field === 'phone' && lower.includes('pattern')) {
+    return 'Please enter a valid phone number.';
+  }
+  if ((field === 'opening_time' || field === 'closing_time') && lower.includes('pattern')) {
+    return `${label} must be in HH:MM format (e.g. 09:00).`;
+  }
+  if (field === 'pincode' && lower.includes('pattern')) {
+    return 'Please enter a valid 6-digit pincode.';
+  }
+  if (lower.includes('at least 1 character') || lower.includes('field required')) {
+    return `${label} is required.`;
+  }
+  const minMatch = msg.match(/at least (\d+) character/i);
+  if (minMatch) {
+    return `${label} must be at least ${minMatch[1]} characters.`;
+  }
+  const maxMatch = msg.match(/at most (\d+) character/i);
+  if (maxMatch) {
+    return `${label} must be ${maxMatch[1]} characters or fewer.`;
+  }
+  const geMatch = msg.match(/greater than or equal to ([\d.-]+)/i);
+  if (geMatch) {
+    return `${label} must be ${geMatch[1]} or greater.`;
+  }
+  const leMatch = msg.match(/less than or equal to ([\d.-]+)/i);
+  if (leMatch) {
+    return `${label} must be ${leMatch[1]} or less.`;
+  }
+  if (lower.includes('pattern')) {
+    return `${label} format is invalid.`;
+  }
+  return field ? `${label}: ${msg}` : msg;
+}
+
+export function extractApiError(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) {
-      return 'Cannot reach the API server. Ensure the backend is running on port 8000.';
+      return 'Unable to reach the server. Please check your connection and try again.';
+    }
+    if (err.status === 429) {
+      return 'Too many login attempts. Please wait a few minutes and try again.';
+    }
+    if (err.status >= 500) {
+      return 'The server encountered an issue. Please try again in a moment.';
     }
     const detail = err.error?.detail;
     if (typeof detail === 'string') {
+      if (detail === 'Not authenticated or token expired') {
+        return 'Your session has expired. Please sign in again.';
+      }
       return detail;
     }
     if (Array.isArray(detail) && detail.length > 0) {
-      return detail
+      const messages = detail
         .map((d: { loc?: unknown[]; msg?: string }) => {
-          const field = Array.isArray(d.loc) ? d.loc.slice(1).join('.') : '';
-          return field ? `${field}: ${d.msg}` : (d.msg ?? '');
+          const field = Array.isArray(d.loc) ? String(d.loc[d.loc.length - 1] ?? '') : '';
+          return humanizeValidationItem(field, d.msg ?? 'Invalid value.');
         })
-        .filter(Boolean)
-        .join('; ');
+        .filter(Boolean);
+      return Array.from(new Set(messages)).join(' ');
     }
-    return err.message || fallback;
+    if (err.status === 401) {
+      return 'Incorrect email or password.';
+    }
+    if (err.status === 403) {
+      return 'You do not have permission to perform this action.';
+    }
+    if (err.status === 404) {
+      return 'The requested item could not be found.';
+    }
+    return fallback;
   }
   return fallback;
 }

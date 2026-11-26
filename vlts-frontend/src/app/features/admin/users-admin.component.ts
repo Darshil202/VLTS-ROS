@@ -12,11 +12,13 @@ import {
   UserUpdate,
 } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-users-admin',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -39,7 +41,9 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
         <button class="btn btn-sm" type="button" (click)="load(1)">Search</button>
       </div>
 
-      @if (usersPage(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="5" [cols]="7" />
+      } @else if (usersPage(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -195,8 +199,10 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
 })
 export class UsersAdminComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly confirm = inject(ConfirmDialogService);
 
   readonly usersPage = signal<Page<User> | null>(null);
+  readonly loading = signal(true);
   readonly roles = signal<Role[]>([]);
   readonly godowns = signal<Godown[]>([]);
   readonly transporters = signal<Transporter[]>([]);
@@ -239,10 +245,15 @@ export class UsersAdminComponent implements OnInit {
   }
 
   load(page: number): void {
+    this.loading.set(true);
     this.error.set(null);
     this.api.list<User>('users', { page, page_size: 50, q: this.search || undefined }).subscribe({
       next: (res) => this.usersPage.set(res),
-      error: (err) => this.error.set(extractApiError(err)),
+      error: (err) => {
+        this.error.set(extractApiError(err));
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
     });
   }
 
@@ -341,10 +352,19 @@ export class UsersAdminComponent implements OnInit {
     });
   }
 
-  revokeAll(userId: number): void {
+  async revokeAll(userId: number): Promise<void> {
+    const ok = await this.confirm.confirmAction(
+      'Revoke all sessions?',
+      `All active refresh sessions for user #${userId} will be signed out.`,
+      'Revoke all',
+    );
+    if (!ok) {
+      return;
+    }
     this.api.revokeUserSessions(userId).subscribe({
       next: () => {
         this.msg.set(`Revoked all sessions for user #${userId}.`);
+        this.confirm.toastSuccess('All user sessions revoked');
         if (this.sessionsUser()) {
           this.openSessions(this.sessionsUser()!);
         }

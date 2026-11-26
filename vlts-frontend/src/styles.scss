@@ -1,24 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg: #f4f6f9;
+  --bg: #f5f7fb;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
   --border: #e2e8f0;
   --text: #0f172a;
+  --navy: #0f2544;
   --text-muted: #64748b;
-  --primary: #0f766e;
-  --primary-hover: #0d5e58;
-  --primary-soft: #ccfbf1;
-  --accent: #0284c7;
+  --primary: #2589f5;
+  --primary-hover: #1a76dc;
+  --primary-soft: #e6f2ff;
+  --accent: #18c26b;
+  --accent-soft: #ecfdf5;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
   --warning: #d97706;
   --warning-soft: #fef3c7;
-  --success: #16a34a;
-  --success-soft: #dcfce7;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --success: #18c26b;
+  --success-soft: #ecfdf5;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 37, 68, 0.04), 0 1px 3px rgba(15, 37, 68, 0.04);
 }
 
 *,
@@ -68,8 +70,9 @@ textarea {
 
 .page-header h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   font-weight: 700;
+  color: var(--navy);
   letter-spacing: -0.02em;
 }
 
@@ -98,8 +101,14 @@ textarea {
   background: var(--surface);
   color: var(--text);
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  text-decoration: none;
 }
 
 .btn:hover:not(:disabled) {
@@ -115,6 +124,7 @@ textarea {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 137, 245, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -125,6 +135,12 @@ textarea {
 .btn-danger {
   background: var(--danger);
   border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
   color: #fff;
 }
 
@@ -168,44 +184,40 @@ textarea {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  outline: 2px solid rgba(15, 118, 110, 0.25);
+  outline: 2px solid rgba(37, 137, 245, 0.22);
   border-color: var(--primary);
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
+  background: #475569;
+  color: #ffffff;
+  border: 0;
 }
 
 .badge-success {
-  background: var(--success-soft);
-  color: #15803d;
-  border-color: #bbf7d0;
+  background: #12a659;
+  color: #ffffff;
 }
 
 .badge-warning {
-  background: var(--warning-soft);
-  color: #b45309;
-  border-color: #fde68a;
+  background: #d97706;
+  color: #ffffff;
 }
 
 .badge-danger {
-  background: var(--danger-soft);
-  color: #b91c1c;
-  border-color: #fecaca;
+  background: #dc2626;
+  color: #ffffff;
 }
 
 .badge-info {
-  background: #e0f2fe;
-  color: #0369a1;
-  border-color: #bae6fd;
+  background: #2589f5;
+  color: #ffffff;
 }
 
 .alert {
@@ -314,4 +326,89 @@ table.data-table tr:hover td {
 .modal-header h2 {
   margin: 0;
   font-size: 1.1rem;
+}
+
+@keyframes vlts-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e9eef5 25%, #f5f8fc 50%, #e9eef5 75%);
+  background-size: 200% 100%;
+  animation: vlts-shimmer 1.35s ease-in-out infinite;
+  border-radius: 7px;
+}
+
+.skeleton-line {
+  height: 13px;
+  width: 100%;
+}
+
+.skeleton-title {
+  height: 24px;
+  width: 48%;
+}
+
+.skeleton-pill {
+  height: 22px;
+  width: 72px;
+  border-radius: 999px;
+}
+
+.launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: radial-gradient(circle at 50% 42%, #eff6ff 0%, #ffffff 65%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.launch-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+}
+
+.launch-halo {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 137, 245, 0.35);
+}
+
+.launch-logo {
+  overflow: visible;
+  filter: drop-shadow(0 12px 24px rgba(15, 37, 68, 0.14));
+}
+
+.launch-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f2544;
+}
+
+.launch-track {
+  width: 180px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.launch-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #2589f5, #18c26b);
 }

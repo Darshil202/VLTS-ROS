@@ -5,6 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { AuthService } from '../../core/auth/auth.service';
 import { Godown, OdPair, Page, Route, Trip, TripAnalysis, Vehicle } from '../../core/models/vlts.models';
 import { ApiService } from '../../core/services/api.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 interface KpiCard {
   label: string;
@@ -16,20 +17,12 @@ interface KpiCard {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
-        <h1>Welcome, {{ auth.user()?.name }}</h1>
-        <p class="page-subtitle">
-          Role: <strong>{{ auth.user()?.role }}</strong>
-          @if (auth.user()?.godown_id) {
-            &middot; Scoped to Godown #{{ auth.user()?.godown_id }}
-          }
-          @if (auth.user()?.transporter_id) {
-            &middot; Scoped to Transporter #{{ auth.user()?.transporter_id }}
-          }
-        </p>
+        <h1>Dashboard</h1>
+        <p class="page-subtitle">Operational overview across your visible corridors and trips</p>
       </div>
       @if (auth.can('route_planner', 'read')) {
         <a class="btn btn-primary" routerLink="/route-planner">Open Route Planner</a>
@@ -37,7 +30,18 @@ interface KpiCard {
     </div>
 
     @if (loading()) {
-      <div class="card">Loading operational summary...</div>
+      <div class="kpi-grid">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="card kpi-card">
+            <div class="skeleton" style="height: 11px; width: 45%;"></div>
+            <div class="skeleton" style="height: 30px; width: 35%; margin: 12px 0 8px;"></div>
+            <div class="skeleton" style="height: 11px; width: 72%;"></div>
+          </div>
+        }
+      </div>
+      <div class="card" style="margin-top: 18px;">
+        <app-skeleton-table [rows]="5" [cols]="6" />
+      </div>
     } @else {
       <div class="kpi-grid">
         @for (card of cards(); track card.label) {
@@ -101,22 +105,28 @@ interface KpiCard {
       .kpi-card {
         display: block;
         color: inherit;
-        transition: transform 0.12s ease, border-color 0.12s ease;
+        border-top: 3px solid var(--primary);
+        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.15s ease;
+      }
+      .kpi-card:nth-child(even) {
+        border-top-color: var(--accent);
       }
       .kpi-card:hover {
         text-decoration: none;
         transform: translateY(-2px);
         border-color: var(--primary);
+        box-shadow: 0 10px 24px rgba(15, 37, 68, 0.08);
       }
       .kpi-label {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 600;
         text-transform: uppercase;
         color: var(--text-muted);
       }
       .kpi-val {
-        font-size: 1.9rem;
+        font-size: 1.95rem;
         font-weight: 700;
+        color: var(--navy);
         margin: 6px 0 4px;
       }
       .kpi-hint {

@@ -3,11 +3,12 @@ import { AuthService } from '../../core/auth/auth.service';
 import { Page, Route, RouteSegment, RouteStat, Toll } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
 import { LeafletMapComponent, MapGeoJsonLayer } from '../../shared/components/leaflet-map.component';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-routes-view',
   standalone: true,
-  imports: [LeafletMapComponent],
+  imports: [LeafletMapComponent, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -21,7 +22,9 @@ import { LeafletMapComponent, MapGeoJsonLayer } from '../../shared/components/le
     }
 
     <div class="card">
-      @if (routesPage(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="5" [cols]="7" />
+      } @else if (routesPage(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -160,6 +163,7 @@ export class RoutesViewComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   readonly routesPage = signal<Page<Route> | null>(null);
+  readonly loading = signal(true);
   readonly selected = signal<Route | null>(null);
   readonly segments = signal<RouteSegment[]>([]);
   readonly stats = signal<RouteStat[]>([]);
@@ -168,13 +172,18 @@ export class RoutesViewComponent implements OnInit {
 
   readonly selectedLayers = computed<MapGeoJsonLayer[]>(() => {
     const r = this.selected();
-    return r?.geometry_geojson ? [{ data: r.geometry_geojson, color: '#0f766e', weight: 5 }] : [];
+    return r?.geometry_geojson ? [{ data: r.geometry_geojson, color: '#2589f5', weight: 5 }] : [];
   });
 
   ngOnInit(): void {
+    this.loading.set(true);
     this.api.list<Route>('routes', { page_size: 100 }).subscribe({
       next: (res) => this.routesPage.set(res),
-      error: (err) => this.error.set(extractApiError(err)),
+      error: (err) => {
+        this.error.set(extractApiError(err));
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
     });
     if (this.auth.can('tolls', 'read')) {
       this.api.list<Toll>('tolls', { page_size: 100 }).subscribe({

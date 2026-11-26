@@ -4,12 +4,14 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Godown, Page, Trip, TripCreate, TripLifecycleUpdate, Vehicle } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { EnumService } from '../../core/services/enum.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-trips-list',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -52,7 +54,7 @@ import { EnumService } from '../../core/services/enum.service';
       </div>
 
       @if (loading()) {
-        <p>Loading trips...</p>
+        <app-skeleton-table [rows]="6" [cols]="8" />
       } @else if (data(); as p) {
         <div class="table-wrap">
           <table class="data-table">
@@ -219,6 +221,7 @@ export class TripsListComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly enumService = inject(EnumService);
   private readonly api = inject(ApiService);
+  private readonly confirm = inject(ConfirmDialogService);
 
   readonly data = signal<Page<Trip> | null>(null);
   readonly page = signal(1);
@@ -332,9 +335,15 @@ export class TripsListComponent implements OnInit {
     });
   }
 
-  remove(id: number): void {
+  async remove(id: number): Promise<void> {
+    if (!(await this.confirm.confirmDelete(`Trip #${id}`))) {
+      return;
+    }
     this.api.remove('trips', id).subscribe({
-      next: () => this.load(this.page()),
+      next: () => {
+        this.confirm.toastSuccess(`Trip #${id} deleted`);
+        this.load(this.page());
+      },
       error: (err) => this.error.set(extractApiError(err)),
     });
   }

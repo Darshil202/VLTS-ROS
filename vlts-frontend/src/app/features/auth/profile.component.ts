@@ -2,7 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { extractApiError } from '../../core/services/api.service';
+import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-profile',
@@ -99,6 +100,7 @@ import { extractApiError } from '../../core/services/api.service';
 export class ProfileComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmDialogService);
 
   name = '';
   phone = '';
@@ -150,7 +152,15 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  logoutAll(): void {
+  async logoutAll(): Promise<void> {
+    const ok = await this.confirm.confirmAction(
+      'Sign out of all devices?',
+      'This will revoke all active sessions for your account.',
+      'Sign out everywhere',
+    );
+    if (!ok) {
+      return;
+    }
     this.auth.logoutAll().subscribe(() => {
       void this.router.navigate(['/login']);
     });

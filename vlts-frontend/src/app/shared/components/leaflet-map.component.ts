@@ -95,7 +95,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     for (const g of this.geoJsonLayers) {
       const layer = L.geoJSON(g.data as GeoJSON.GeoJsonObject, {
         style: {
-          color: g.color ?? '#0f766e',
+          color: g.color ?? '#2589f5',
           weight: g.weight ?? 4,
           opacity: g.opacity ?? 0.9,
         },
@@ -114,7 +114,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
         continue;
       }
       const line = L.polyline(p.coordinates, {
-        color: p.color ?? '#0284c7',
+        color: p.color ?? '#2589f5',
         weight: p.weight ?? 4,
         opacity: p.opacity ?? 0.9,
       }).addTo(this.overlayGroup);
@@ -129,7 +129,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
         radius: m.radius ?? 7,
         color: '#ffffff',
         weight: 2,
-        fillColor: m.color ?? '#0f766e',
+        fillColor: m.color ?? '#2589f5',
         fillOpacity: 0.95,
       })
         .bindTooltip(m.label)

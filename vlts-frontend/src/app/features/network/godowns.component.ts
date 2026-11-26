@@ -3,13 +3,15 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { Godown, GodownCreate, Page } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { EnumService } from '../../core/services/enum.service';
 import { LeafletMapComponent, MapGeoJsonLayer, MapMarker } from '../../shared/components/leaflet-map.component';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-godowns',
   standalone: true,
-  imports: [FormsModule, LeafletMapComponent],
+  imports: [FormsModule, LeafletMapComponent, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -47,7 +49,9 @@ import { LeafletMapComponent, MapGeoJsonLayer, MapMarker } from '../../shared/co
         <button class="btn btn-sm" type="button" (click)="load(1)">Search</button>
       </div>
 
-      @if (data(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="5" [cols]="6" />
+      } @else if (data(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -134,8 +138,10 @@ export class GodownsComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly enumService = inject(EnumService);
   private readonly api = inject(ApiService);
+  private readonly confirm = inject(ConfirmDialogService);
 
   readonly data = signal<Page<Godown> | null>(null);
+  readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   search = '';
   typeFilter = '';
@@ -149,14 +155,14 @@ export class GodownsComponent implements OnInit {
       lat: g.latitude,
       lon: g.longitude,
       label: `${g.name} (${g.type})`,
-      color: g.type === 'FCI' ? '#0f766e' : '#0284c7',
+      color: g.type === 'FCI' ? '#18c26b' : '#2589f5',
     })),
   );
 
   readonly geofenceLayers = computed<MapGeoJsonLayer[]>(() =>
     (this.data()?.items ?? [])
       .filter((g) => g.geofence_geojson !== null)
-      .map((g) => ({ data: g.geofence_geojson!, color: '#0f766e', weight: 2, fitBounds: false })),
+      .map((g) => ({ data: g.geofence_geojson!, color: '#2589f5', weight: 2, fitBounds: false })),
   );
 
   ngOnInit(): void {
@@ -164,6 +170,7 @@ export class GodownsComponent implements OnInit {
   }
 
   load(page: number): void {
+    this.loading.set(true);
     this.error.set(null);
     this.api
       .list<Godown>('godowns', {
@@ -174,7 +181,11 @@ export class GodownsComponent implements OnInit {
       })
       .subscribe({
         next: (res) => this.data.set(res),
-        error: (err) => this.error.set(extractApiError(err)),
+        error: (err) => {
+          this.error.set(extractApiError(err));
+          this.loading.set(false);
+        },
+        complete: () => this.loading.set(false),
       });
   }
 
@@ -213,9 +224,15 @@ export class GodownsComponent implements OnInit {
     });
   }
 
-  remove(id: number): void {
+  async remove(id: number): Promise<void> {
+    if (!(await this.confirm.confirmDelete(`Godown #${id}`))) {
+      return;
+    }
     this.api.remove('godowns', id).subscribe({
-      next: () => this.load(1),
+      next: () => {
+        this.confirm.toastSuccess(`Godown #${id} deleted`);
+        this.load(1);
+      },
       error: (err) => this.error.set(extractApiError(err)),
     });
   }

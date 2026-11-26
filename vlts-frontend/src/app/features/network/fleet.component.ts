@@ -3,11 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { Page, Transporter, TransporterCreate, Vehicle, VehicleCreate } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-fleet',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -34,7 +36,9 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
         <button class="btn btn-sm" type="button" (click)="load()">Search</button>
       </div>
 
-      @if (vehiclesPage(); as vp) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="5" [cols]="6" />
+      } @else if (vehiclesPage(); as vp) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -146,8 +150,10 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
 export class FleetComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
+  private readonly confirm = inject(ConfirmDialogService);
 
   readonly vehiclesPage = signal<Page<Vehicle> | null>(null);
+  readonly loading = signal(true);
   readonly transporters = signal<Transporter[]>([]);
   readonly error = signal<string | null>(null);
   search = '';
@@ -163,10 +169,15 @@ export class FleetComponent implements OnInit {
   }
 
   load(): void {
+    this.loading.set(true);
     this.error.set(null);
     this.api.list<Vehicle>('vehicles', { page_size: 100, q: this.search || undefined }).subscribe({
       next: (res) => this.vehiclesPage.set(res),
-      error: (err) => this.error.set(extractApiError(err)),
+      error: (err) => {
+        this.error.set(extractApiError(err));
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
     });
     if (this.auth.can('transporters', 'read')) {
       this.api.list<Transporter>('transporters', { page_size: 100 }).subscribe({
@@ -204,9 +215,15 @@ export class FleetComponent implements OnInit {
     });
   }
 
-  removeVehicle(id: number): void {
+  async removeVehicle(id: number): Promise<void> {
+    if (!(await this.confirm.confirmDelete(`Vehicle #${id}`))) {
+      return;
+    }
     this.api.remove('vehicles', id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.confirm.toastSuccess(`Vehicle #${id} deleted`);
+        this.load();
+      },
       error: (err) => this.error.set(extractApiError(err)),
     });
   }

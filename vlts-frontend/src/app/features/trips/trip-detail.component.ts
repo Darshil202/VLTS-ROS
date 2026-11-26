@@ -38,6 +38,15 @@ import {
         <div class="card"><span class="lbl">Source</span><strong>{{ t.data_source }}</strong></div>
         <div class="card"><span class="lbl">GPS Points</span><strong>{{ track()?.count ?? 0 }}</strong></div>
       </div>
+    } @else if (!error()) {
+      <div class="summary-strip">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="card">
+            <div class="skeleton" style="height: 10px; width: 48%; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 18px; width: 65%;"></div>
+          </div>
+        }
+      </div>
     }
 
     <div class="card" style="margin-top: 14px;">
@@ -204,7 +213,7 @@ export class TripDetailComponent implements OnInit, OnDestroy {
       },
       {
         coordinates: pts.slice(0, idx + 1).map((p) => [p.lat, p.lon]),
-        color: '#0f766e',
+        color: '#2589f5',
         weight: 5,
         opacity: 0.95,
       },
@@ -219,7 +228,7 @@ export class TripDetailComponent implements OnInit, OnDestroy {
         lat: cur.lat,
         lon: cur.lon,
         label: `Vehicle (${cur.speed ?? 0} km/h)`,
-        color: cur.stopped ? '#d97706' : '#0f766e',
+        color: cur.stopped ? '#d97706' : '#18c26b',
         radius: 9,
       });
     }

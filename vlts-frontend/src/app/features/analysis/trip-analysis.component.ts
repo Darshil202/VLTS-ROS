@@ -4,11 +4,12 @@ import { AuthService } from '../../core/auth/auth.service';
 import { DeviationSegment, Page, TripAnalysis } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
 import { LeafletMapComponent, MapGeoJsonLayer } from '../../shared/components/leaflet-map.component';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-trip-analysis',
   standalone: true,
-  imports: [FormsModule, LeafletMapComponent],
+  imports: [FormsModule, LeafletMapComponent, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -34,7 +35,9 @@ import { LeafletMapComponent, MapGeoJsonLayer } from '../../shared/components/le
         <button class="btn btn-sm" type="button" (click)="load(page())">Refresh</button>
       </div>
 
-      @if (data(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="5" [cols]="8" />
+      } @else if (data(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -136,6 +139,7 @@ export class TripAnalysisComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   readonly data = signal<Page<TripAnalysis> | null>(null);
+  readonly loading = signal(true);
   readonly page = signal(1);
   readonly error = signal<string | null>(null);
   readonly msg = signal<string | null>(null);
@@ -164,6 +168,7 @@ export class TripAnalysisComponent implements OnInit {
 
   load(p: number): void {
     this.page.set(p);
+    this.loading.set(true);
     this.error.set(null);
     this.api
       .list<TripAnalysis>('trip-analysis', {
@@ -173,7 +178,11 @@ export class TripAnalysisComponent implements OnInit {
       })
       .subscribe({
         next: (res) => this.data.set(res),
-        error: (err) => this.error.set(extractApiError(err)),
+        error: (err) => {
+          this.error.set(extractApiError(err));
+          this.loading.set(false);
+        },
+        complete: () => this.loading.set(false),
       });
   }
 

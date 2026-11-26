@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { ModelRun, Page, PerformanceMetric } from '../../core/models/vlts.models';
 import { ApiService, extractApiError } from '../../core/services/api.service';
+import { SkeletonTableComponent } from '../../shared/components/skeleton-table.component';
 
 @Component({
   selector: 'app-models-admin',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SkeletonTableComponent],
   template: `
     <div class="page-header">
       <div>
@@ -25,7 +26,9 @@ import { ApiService, extractApiError } from '../../core/services/api.service';
 
     <div class="card">
       <h2 style="margin: 0 0 10px; font-size: 1rem;">Model Runs</h2>
-      @if (runs(); as p) {
+      @if (loading()) {
+        <app-skeleton-table [rows]="4" [cols]="5" />
+      } @else if (runs(); as p) {
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>ID</th><th>Version</th><th>Status</th><th>Train Count</th><th>Trained At</th></tr></thead>
@@ -110,6 +113,7 @@ export class ModelsAdminComponent implements OnInit {
 
   readonly runs = signal<Page<ModelRun> | null>(null);
   readonly metrics = signal<Page<PerformanceMetric> | null>(null);
+  readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly showModal = signal(false);
   version = '';
@@ -119,9 +123,14 @@ export class ModelsAdminComponent implements OnInit {
   }
 
   load(): void {
+    this.loading.set(true);
     this.api.list<ModelRun>('model-runs', { page_size: 50 }).subscribe({
       next: (res) => this.runs.set(res),
-      error: (err) => this.error.set(extractApiError(err)),
+      error: (err) => {
+        this.error.set(extractApiError(err));
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
     });
     if (this.auth.can('performance_metrics', 'read')) {
       this.api.list<PerformanceMetric>('performance-metrics', { page_size: 50 }).subscribe({
