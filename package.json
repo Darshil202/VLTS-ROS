@@ -1,0 +1,23 @@
+{
+  "name": "vlts-ros",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VLTS Route Intelligence: FastAPI backend + Angular frontend + OSRM/Ollama routing",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "node scripts/start.mjs",
+    "start:full": "node scripts/start.mjs --routing",
+    "start:docker": "node scripts/start.mjs --docker",
+    "start:docker:full": "node scripts/start.mjs --docker --routing",
+    "setup:routing": "node scripts/routing.mjs",
+    "stop": "docker compose --profile routing --profile legacy down",
+    "logs": "docker compose logs -f api",
+    "build": "npm --prefix frontend run build",
+    "test": "npm run test:frontend && npm run test:backend",
+    "test:frontend": "npm --prefix frontend test -- --watch=false",
+    "test:backend": "node scripts/test-backend.mjs",
+    "reset-db": "node scripts/reset-db.mjs"
+  }
+}

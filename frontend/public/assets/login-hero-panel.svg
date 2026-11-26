@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" fill="none">
+  <defs>
+    <linearGradient id="panelBg" x1="0" y1="0" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e3f0ff"/>
+      <stop offset="65%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#f6faff"/>
+    </linearGradient>
+    <linearGradient id="ribbonBlue" x1="280" y1="420" x2="480" y2="550" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48a3ff"/>
+      <stop offset="100%" stop-color="#1b75e8"/>
+    </linearGradient>
+    <linearGradient id="ribbonGreen" x1="240" y1="530" x2="470" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft sky panel backdrop -->
+  <rect width="640" height="720" rx="22" fill="url(#panelBg)"/>
+
+  <!-- Subtle radial aura behind characters -->
+  <circle cx="330" cy="390" r="225" fill="#ffffff" opacity="0.45"/>
+
+  <!-- Soft ground shadow -->
+  <ellipse cx="320" cy="616" rx="210" ry="16" fill="#cfe2f7"/>
+
+  <!-- Floating route/dispatch speech bubble -->
+  <g transform="translate(106, 250)">
+    <rect x="0" y="0" width="76" height="52" rx="12" fill="#b8d8fc"/>
+    <polygon points="18,50 32,50 20,64" fill="#b8d8fc"/>
+    <circle cx="22" cy="26" r="5" fill="#ffffff"/>
+    <circle cx="38" cy="26" r="5" fill="#ffffff"/>
+    <circle cx="54" cy="26" r="5" fill="#ffffff"/>
+  </g>
+
+  <!-- Floating GPS Location Pin -->
+  <g transform="translate(274, 198)">
+    <path d="M28 0 C12.5 0 0 12.5 0 28 C0 49 28 74 28 74 C28 74 56 49 56 28 C56 12.5 43.5 0 28 0 Z" fill="#a7cef8"/>
+    <circle cx="28" cy="27" r="11" fill="#ffffff"/>
+  </g>
+
+  <!-- Floating route analytics bars -->
+  <g transform="translate(462, 232)" fill="#b2d5fb">
+    <rect x="0" y="42" width="14" height="44" rx="4"/>
+    <rect x="22" y="24" width="14" height="62" rx="4"/>
+    <rect x="44" y="0" width="14" height="86" rx="4"/>
+    <rect x="66" y="18" width="14" height="68" rx="4"/>
+  </g>
+
+  <!-- Floating route status check badges -->
+  <g>
+    <circle cx="556" cy="346" r="11" fill="#b2d5fb"/>
+    <path d="M551 346 l3 3 l7 -7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="516" cy="494" r="10" fill="#b2d5fb"/>
+    <path d="M511 494 l3 3 l6 -6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Decorative curly swirls -->
+  <path d="M104 374 C122 360 132 380 120 388 C108 394 114 406 138 396" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M460 198 C472 178 492 186 482 198 C474 208 490 218 512 204" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M530 578 C544 558 564 566 554 580 C544 594 568 606 592 586" stroke="#86efac" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Sculptural 3D Z/Route Ribbon Pedestal -->
+  <g>
+    <!-- Bottom emerald layer -->
+    <path d="M266 530 L432 530 C464 530 482 552 478 580 C474 606 452 616 420 616 L244 616 L296 556 Z" fill="url(#ribbonGreen)"/>
+    <ellipse cx="426" cy="573" rx="28" ry="18" fill="#edf5ff"/>
+    <!-- Middle blue layer -->
+    <path d="M294 420 L446 420 C478 420 496 442 492 470 C488 498 464 510 432 510 L328 510 C306 510 294 494 298 474 Z" fill="url(#ribbonBlue)"/>
+    <ellipse cx="436" cy="465" rx="30" ry="18" fill="#edf5ff"/>
+  </g>
+
+  <!-- Left Operator (standing, emerald sweater) -->
+  <g transform="translate(110, 290)">
+    <!-- Legs & shoes -->
+    <path d="M62 175 L56 292 L88 292 L96 196 L114 292 L148 292 L134 175 Z" fill="#0f2544"/>
+    <rect x="52" y="286" width="38" height="10" rx="2" fill="#e2e8f0"/>
+    <path d="M38 312 L88 312 L88 294 L62 294 C48 294 38 302 38 312 Z" fill="#0f2544"/>
+    <rect x="38" y="310" width="52" height="7" rx="3" fill="#ffffff"/>
+    <rect x="114" y="286" width="38" height="10" rx="2" fill="#e2e8f0"/>
+    <path d="M114 294 L166 294 C174 294 180 302 180 312 L114 312 Z" fill="#0f2544"/>
+    <rect x="114" y="310" width="66" height="7" rx="3" fill="#ffffff"/>
+
+    <!-- Torso & waving arms -->
+    <path d="M58 84 C54 70 68 62 96 62 C122 62 134 72 138 86 L168 68 L172 34 L194 38 L190 88 C188 98 178 106 164 110 L138 118 L138 178 L58 178 L42 140 C36 126 42 108 58 84 Z" fill="#18c26b"/>
+    <!-- Left hand on hip -->
+    <circle cx="64" cy="144" r="12" fill="#f7c8ad"/>
+    <!-- Waving right hand -->
+    <path d="M172 34 L172 12 C172 8 176 8 176 14 L178 4 C178 0 183 0 183 6 L185 3 C185 -1 190 0 190 6 L191 10 C193 6 197 8 196 14 L194 38 Z" fill="#f7c8ad"/>
+    <!-- Chest badge -->
+    <rect x="104" y="96" width="14" height="14" rx="3" fill="#ffffff"/>
+    <path d="M107 100 h8 l-8 6 h8" stroke="#18c26b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Head & hair -->
+    <rect x="88" y="44" width="16" height="22" rx="6" fill="#f7c8ad"/>
+    <circle cx="96" cy="30" r="21" fill="#f7c8ad"/>
+    <path d="M75 28 C74 10 92 4 110 10 C118 14 120 24 115 30 C112 22 104 18 94 20 C84 22 80 28 75 28 Z" fill="#0f2544"/>
+    <circle cx="90" cy="30" r="2.2" fill="#0f2544"/>
+    <circle cx="104" cy="30" r="2.2" fill="#0f2544"/>
+    <path d="M93 38 Q98 42 103 38" stroke="#0f2544" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Operator (seated on ribbon with laptop) -->
+  <g transform="translate(310, 298)">
+    <!-- Hair back -->
+    <path d="M76 26 C72 8 92 -2 114 4 C132 10 136 32 132 48 C120 46 84 46 76 26 Z" fill="#0f2544"/>
+    <!-- Legs & shoes -->
+    <path d="M74 170 L30 198 C16 206 14 222 20 242 L34 294 L64 288 L56 226 L108 198 L142 292 L172 284 L138 170 Z" fill="#0f2544"/>
+    <path d="M24 294 L66 286 L72 308 L22 316 Z" fill="#0f2544"/>
+    <rect x="20" y="308" width="54" height="7" rx="3" transform="rotate(-8 20 308)" fill="#ffffff"/>
+    <path d="M138 290 L176 280 L192 298 L142 312 Z" fill="#0f2544"/>
+    <rect x="140" y="303" width="54" height="7" rx="3" transform="rotate(-12 140 303)" fill="#ffffff"/>
+
+    <!-- Blazer & shirt -->
+    <path d="M62 84 C64 66 80 58 102 58 C126 58 140 70 144 92 L156 144 L134 156 L124 176 L68 176 L58 128 Z" fill="#2b8cf6"/>
+    <path d="M84 62 L116 62 L110 138 L86 138 Z" fill="#ffffff"/>
+
+    <!-- Head & face -->
+    <rect x="92" y="42" width="16" height="22" rx="6" fill="#f7c8ad"/>
+    <circle cx="100" cy="30" r="19" fill="#f7c8ad"/>
+    <path d="M82 24 C86 12 106 10 118 22 C110 20 96 20 82 24 Z" fill="#0f2544"/>
+    <circle cx="94" cy="30" r="2.1" fill="#0f2544"/>
+    <circle cx="107" cy="30" r="2.1" fill="#0f2544"/>
+    <path d="M96 38 Q101 41 105 38" stroke="#0f2544" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Laptop -->
+    <g transform="translate(106, 98)">
+      <polygon points="18,0 82,0 70,46 6,46" fill="#8cc4ff"/>
+      <rect x="0" y="46" width="76" height="7" rx="3.5" fill="#cbd5e1"/>
+    </g>
+    <!-- Arms typing -->
+    <path d="M78 86 L92 132 L134 140 L132 150 L82 146 L66 104 Z" fill="#2b8cf6"/>
+    <circle cx="140" cy="145" r="8" fill="#f7c8ad"/>
+  </g>
+</svg>
